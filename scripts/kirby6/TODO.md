@@ -68,12 +68,14 @@ unter <https://getkirby.com/releases/6>.
       nicht, Kirby 5 hat das ignoriert, Kirby 6 bricht ab. Folge: Status 500
       auf `/blogs/page:28` und den Tag-Filtern Ukraine, Sofa-Team,
       Schülerfirmen, Demokratiebildung u. a. Ersatz: `->toFile()`.
-- [ ] **Content-Fix nötig, betrifft mehr als gedacht:** `content-check.php`
+- [x] **Content-Fix für Picker-Felder:** `content-check.php`
       hat Picker-Felder (`pages`, `files`, `users`) bisher nicht geprüft.
       Mit Kirby 6 bekommen lange IDs in `- >`-Blöcken einen Zeilenumbruch
-      und werden nicht mehr gefunden. 19 Felder in 18 Dateien, sichtbar z. B.
-      bei GSW (Erdkunde, Geschichte, Religion fehlen), Englisch (Lehrplan)
-      und Schulsport (NWZ-Artikel). `content-fix.php` behebt alle.
+      und werden nicht mehr gefunden. Probelauf am 20.11.2026: 17 Dateien,
+      sichtbar z. B. bei GSW (Erdkunde, Geschichte, Religion fehlen) und
+      Schulsport (NWZ-Artikel). `content-fix.php` behebt alle. Das Skript
+      ist fertig, ausgeführt wird es erst beim Umstieg (siehe unten), weil
+      das Kirby-5-Panel beim Speichern wieder das alte Format schreibt.
 - [x] **Block „Tabelle“ entfernt.** Er brauchte das Plugin `table-field`,
       das seit November 2024 gelöscht ist (`e86d6e80`). Dadurch gab es eine
       Fehlerbox auf jeder Seite mit Blocks-Feld (435 Stellen). Ein Snippet
@@ -83,9 +85,11 @@ unter <https://getkirby.com/releases/6>.
       Markdown-Block mit Markdown-Tabelle (Markdown Extra ist an).
       **Live:** Dort muss der Block auf der Kunst-Seite ebenfalls ersetzt
       werden, sonst bleibt er ein unbekannter Block.
-- [ ] Tote interne Links, mit `-v` alle anzeigen. Darunter steht
-      `herausforderungsprojekt-2026` (auf fast jeder Seite verlinkt, aber 404)
-      und ein toter `/@/file/…`-Permalink im Hallenplan-Blog.
+- [ ] Tote interne Links, mit `-v` alle anzeigen. Erst mit frischem
+      Content vom Server prüfen: `herausforderungsprojekt-2026` (Megamenü)
+      war nur lokal ein 404, live gibt es die Seite (geprüft 20.11.2026).
+      Der lokale Content ist also veraltet. Offen bleibt der
+      `/@/file/…`-Permalink im Hallenplan-Blog.
 
 - [ ] **Blogbeitrag „Einrichten der Homepage“** (`blogs/einrichten-der-homepage`,
       2021, nicht gelistet, aber öffentlich erreichbar) ist komplett veraltet:
