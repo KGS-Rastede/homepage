@@ -93,6 +93,6 @@
   background-size: 200px;
 }
 
-.k-icon-key {
+.k-icon[data-type="key"] {
   rotate: 180deg;
 }

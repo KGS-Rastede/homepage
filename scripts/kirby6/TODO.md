@@ -1,6 +1,6 @@
 # Umstieg auf Kirby 6
 
-Stand: 24.11.2026, Branch `kirby6port` läuft mit Kirby 6.0.0 (stabil).
+Stand: 02.12.2026, Branch `kirby6port` läuft mit Kirby 6.0.1.
 Quellen: Migrationsseiten für Site- und Plugin-Entwickler und das Changelog
 unter <https://getkirby.com/releases/6>.
 
@@ -30,9 +30,12 @@ unter <https://getkirby.com/releases/6>.
       nur als Alias auf `--panel-color-back`, das Überschreiben hatte schon
       unter Kirby 5 keine Wirkung. Die ungenutzte, veraltete
       `custom-panel.min.css` ist gelöscht.
-- [ ] Beim Umstieg prüfen, ob die Selektoren in `custom-panel.css` noch
-      greifen: `.k-tabs`, `.k-header`, `.k-login-view` (Login ist in Kirby 6
-      neu gebaut), `.k-icon-key`.
+- [ ] **Selektoren in `custom-panel.css`** (gegen Kirby 6.0.1 geprüft am
+      02.12.2026): `.k-tabs`, `.k-header` und `.k-login-view` gibt es noch
+      (`.k-login-view` sitzt jetzt auf `.k-panel-outside`). `.k-icon-key`
+      gibt es nicht mehr, ersetzt durch `.k-icon[data-type="key"]`.
+      Offen: im Browser ansehen, ob das Logo per `.k-header::before` im
+      neuen Header noch gut sitzt und der Login-Hintergrund greift.
 - [x] **Rollen nur an einer Stelle pflegen:** `panel.home` und
       `panel.menu` werden aus `kgs.bereichsrechte` abgeleitet (erster
       Bereich = Startseite, Reihenfolge = Menü). Bezeichnung und Icon stehen
@@ -115,6 +118,11 @@ unter <https://getkirby.com/releases/6>.
       gehören zu Pickern); keine Color-Felder; keine Field-Methods als
       statische Closures; kein `Uuid::for()` mit Strings, `inventory()`,
       `Form`, Sessions oder Fiber-Header.
+- [x] **Kirby 6.0.1** (02.12.2026, nur Bugfixes, nichts aus dieser Liste
+      betroffen). Kirby verlangt neuere `phpmailer/phpmailer` (7.3) und
+      `symfony/yaml` (7.4.25), deshalb `composer update getkirby/cms -W`.
+      Beide Smoke-Tests: 0 Fehler. Live müssen `kirby/` und `vendor/`
+      zusammen hochgeladen werden.
 - [ ] **`.lock`-Dateien löschen:** Kirby 6 liest und entfernt die alten
       Lock-Dateien aus Kirby 3/4 nicht mehr. Lokal liegen 16 in `content/`
       (nicht in Git, `.gitignore`). Nach dem frischen Content-Pull lokal und
@@ -127,6 +135,18 @@ unter <https://getkirby.com/releases/6>.
 - [ ] Content frisch vom Server holen, `php scripts/kirby6/content-check.php`
       und `php scripts/kirby6/content-fix.php --write` ausführen, geänderte
       Dateien sofort hochladen.
+      Gegenprobe mit dem offiziellen Befehl aus Kirby CLI 2.1.0
+      (`composer global require getkirby/cli`):
+      `kirby migrate:to:symfony-yaml --dry-run`. Probelauf am 02.12.2026:
+      Blueprints sind bereit. Die CLI findet dieselben 17 Dateien wie
+      `content-fix.php`, dazu 5 Dateien mit Feldern, die in keinem
+      Blueprint stehen und die der Code nicht liest: alte Layout-Daten in
+      `0_blogs/blogs.txt`, `lehrplaene` in `englisch/fach.txt`,
+      `keine_sidebar` in `auslandsjahr`, `sidebar` in `zweige/hz` und die
+      verwaiste Seite `content/einfuehrungsphase/` (nur `navbar.txt`).
+      Diese Felder können bleiben, oder man räumt sie (live) auf.
+      `content-fix.php` bleibt das Werkzeug der Wahl, weil es jedes Feld
+      mit beiden Parsern gegenprüft.
 - [ ] **Picker-Felder umbenennen:** In 63 Fällen `type: pages`, `files` bzw.
       `users` ersetzen durch `pagepicker`, `filepicker` bzw. `userpicker`.
       Die alten Namen sind veraltet. Die neuen Namen kennt Kirby 5 nicht,
