@@ -1,6 +1,6 @@
 # Umstieg auf Kirby 6
 
-Stand: 20.11.2026, Branch `kirby6port` läuft mit Kirby 6.0.0-rc.2.
+Stand: 24.11.2026, Branch `kirby6port` läuft mit Kirby 6.0.0 (stabil).
 Quellen: Migrationsseiten für Site- und Plugin-Entwickler und das Changelog
 unter <https://getkirby.com/releases/6>.
 
@@ -107,7 +107,22 @@ unter <https://getkirby.com/releases/6>.
 
 ## Beim Umstieg
 
-- [ ] Auf die stabile 6.0.0 warten und ihr Changelog gegen diese Liste prüfen.
+- [x] Auf die stabile 6.0.0 warten und ihr Changelog gegen diese Liste prüfen
+      (24.11.2026, `composer.json` auf `^6.0`). Beide Smoke-Tests: 0 Fehler.
+      Gegen die finale Update-Anleitung geprüft: kein `query.runner`,
+      `panel.vue.compiler`, `panel.favicon` oder `auth.challenges` in der
+      Config; keine Option-Felder mit `query`/`api` alter Art (alle `query:`
+      gehören zu Pickern); keine Color-Felder; keine Field-Methods als
+      statische Closures; kein `Uuid::for()` mit Strings, `inventory()`,
+      `Form`, Sessions oder Fiber-Header.
+- [ ] **`.lock`-Dateien löschen:** Kirby 6 liest und entfernt die alten
+      Lock-Dateien aus Kirby 3/4 nicht mehr. Lokal liegen 16 in `content/`
+      (nicht in Git, `.gitignore`). Nach dem frischen Content-Pull lokal und
+      live entfernen: `find content -name ".lock" -type f -delete`.
+- [ ] **Passkeys als zweiter Faktor:** `auth.challenges` ist in Kirby 6
+      standardmäßig `['webauthn', 'totp', 'email']`. Da die Config die
+      Option nicht setzt, stehen Passkeys live als zweiter Faktor sofort zur
+      Verfügung. Beim Testen der 2FA mit berücksichtigen.
 - [x] PHP 8.5 auf dem IONOS-Server: ist umgestellt.
 - [ ] Content frisch vom Server holen, `php scripts/kirby6/content-check.php`
       und `php scripts/kirby6/content-fix.php --write` ausführen, geänderte
