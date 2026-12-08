@@ -1,26 +1,47 @@
 title: Herausforderungsprojekt
 icon: 📜
 
-columns:
-  main:
-    width: 2/3
-    sections:
-      content:
-        type: fields
-        fields:
-          heading:
-            type: text
-            label: Untertitel
-          text:
-            label: Inhalt
-            type: blocks
-  sidebar:
-    width: 1/3
-    sticky: true
-    sections:
-      pages:
-        headline: Übersicht über die Jahre
-      downloads:
-        label: Verknüpfte Dateien
-        type: files
-        uploads: datei
+tabs:
+  inhalt:
+    label: Seite
+    icon: page
+    columns:
+      main:
+        width: 2/3
+        sections:
+          content:
+            type: fields
+            fields:
+              heading:
+                type: text
+                label: Untertitel
+              text:
+                label: Inhalt
+                type: blocks
+                help: Allgemeine Erklärung des Projekts. Das aktuelle Jahr und das Archiv erscheinen automatisch darunter.
+      sidebar:
+        width: 1/3
+        sticky: true
+        sections:
+          jahre:
+            type: pages
+            headline: Jahre
+            templates: herausforderungsprojekt-jahrgang
+            status: all
+            sortBy: title desc
+            layout: list
+            info: "{{ page.phaseLabel }} · {{ page.gruppen.count }} Gruppen"
+            empty: Noch kein Jahr angelegt
+          downloads:
+            label: Verknüpfte Dateien
+            type: files
+            uploads: datei
+
+  vorlage:
+    label: Vorlage für neue Jahre
+    icon: copy
+    fields:
+      jahrestext_vorlage:
+        label: Standardtext für ein neues Jahr
+        type: blocks
+        help: Wird beim Anlegen eines neuen Jahres als Text übernommen und kann dort angepasst werden. {jahr} wird durch die Jahreszahl ersetzt.

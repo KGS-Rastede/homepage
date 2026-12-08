@@ -1,0 +1,13 @@
+{
+  "name": "kgs/hfp",
+  "description": "Herausforderungsprojekt: Jahre, Gruppen und Stationen",
+  "type": "kirby-plugin",
+  "version": "1.0.0",
+  "license": "MIT",
+  "homepage": "https://www.kgs-rastede.de",
+  "authors": [
+    {
+      "name": "Ole Bohmbach"
+    }
+  ]
+}

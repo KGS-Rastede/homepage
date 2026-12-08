@@ -1,0 +1,130 @@
+<?php
+
+/**
+ * Einmalige Migration des Herausforderungsprojekts (HFP) auf das neue Modul
+ * (site/plugins/hfp).
+ *
+ * Aufruf im Kirby-Wurzelverzeichnis:
+ *   php scripts/hfp-migration.php --dry-run    # nur anzeigen
+ *   php scripts/hfp-migration.php              # ausführen
+ *   php scripts/hfp-migration.php [--dry-run] [content-Ordner]
+ *
+ * Vorher den aktuellen Stand vom Server holen (npm run pull-unterricht),
+ * danach prüfen und wieder hochladen.
+ *
+ * Was passiert:
+ * - Jahre: Feld `jahr` aus dem Ordnernamen setzen (z. B. herausforderungsprojekt-2024 → 2024)
+ * - Gruppen: alte Teamfarben (bs-teamfarbe1, teamfarbe1, leer) durch Farben der
+ *   Palette ersetzen, reihum nach Position. So bleibt die Website-Ansicht gleich.
+ * - Gruppen: `kurzname` wird zum `motto`, wenn er ein echtes Motto ist
+ *   (mindestens drei Wörter und deutlich anders als der Gruppenname)
+ * - Verwaiste Datei herausforderungsprojekt-jahrgang.txt in der Projektseite löschen
+ *   (die Seite hat zusätzlich herausforderungsprojekt.txt, die gilt)
+ *
+ * Kann gefahrlos mehrfach laufen: Bereits migrierte Werte bleiben unverändert.
+ */
+
+use Kgs\Hfp\GruppePage;
+use Kgs\Hfp\Hfp;
+use Kgs\Hfp\JahrPage;
+
+$root = dirname(__DIR__);
+require $root . '/kirby/bootstrap.php';
+
+$args    = array_slice($argv, 1);
+$dryRun  = in_array('--dry-run', $args, true);
+$ordner  = array_values(array_filter($args, fn ($a) => str_starts_with($a, '--') === false))[0] ?? null;
+
+$roots = ['index' => $root];
+if ($ordner !== null) {
+    $roots['content'] = realpath($ordner) ?: exit("Content-Ordner nicht gefunden: $ordner\n");
+}
+
+$kirby = new Kirby(['roots' => $roots]);
+$kirby->impersonate('kirby');
+
+$projekt = $kirby->page('unterricht/herausforderungsprojekt');
+if (!$projekt) {
+    exit("Seite unterricht/herausforderungsprojekt nicht gefunden\n");
+}
+
+echo $dryRun ? "Probelauf, es wird nichts geändert.\n\n" : "Migration läuft.\n\n";
+
+$aenderungen = 0;
+
+/**
+ * Vergleichsform eines Namens: nur Buchstaben und Ziffern, klein.
+ */
+$normal = fn (string $text) => preg_replace('/[^\p{L}\p{N}]+/u', '', mb_strtolower($text));
+
+foreach ($projekt->childrenAndDrafts() as $jahr) {
+    if ($jahr instanceof JahrPage === false) {
+        continue;
+    }
+
+    $updateJahr = [];
+
+    if ($jahr->content()->get('jahr')->isEmpty() && $jahr->jahrZahl() > 0) {
+        $updateJahr['jahr'] = (string)$jahr->jahrZahl();
+    }
+
+    if ($updateJahr !== []) {
+        echo $jahr->slug(), ': jahr = ', $updateJahr['jahr'], "\n";
+        $dryRun || $jahr->update($updateJahr);
+        $aenderungen++;
+    }
+
+    $index = 0;
+
+    foreach ($jahr->childrenAndDrafts() as $gruppe) {
+        if ($gruppe instanceof GruppePage === false) {
+            continue;
+        }
+
+        $update = [];
+        $farbe  = (string)$gruppe->content()->get('teamfarbe')->value();
+
+        if (Hfp::istFarbe($farbe) === false) {
+            $update['teamfarbe'] = Hfp::farbe($index);
+        }
+
+        $kurzname = trim((string)$gruppe->content()->get('kurzname')->value());
+
+        // Nur echte Mottos übernehmen („Mit dem Rad nach Groningen“),
+        // keine Varianten des Gruppennamens („4 1/2 Veganer“, „himmlische Helfer“)
+        similar_text($normal($kurzname), $normal($gruppe->title()->value()), $aehnlichkeit);
+        $woerter = count(preg_split('/\s+/u', $kurzname, -1, PREG_SPLIT_NO_EMPTY));
+
+        if (
+            $gruppe->content()->get('motto')->isEmpty() &&
+            $woerter >= 3 &&
+            $aehnlichkeit < 70
+        ) {
+            $update['motto'] = $kurzname;
+        }
+
+        if ($update !== []) {
+            echo '  ', $jahr->slug(), '/', $gruppe->slug(), ': ';
+            echo implode(', ', array_map(
+                fn ($feld, $wert) => $feld . ' = ' . $wert,
+                array_keys($update),
+                $update
+            )), "\n";
+
+            $dryRun || $gruppe->update($update);
+            $aenderungen++;
+        }
+
+        $index++;
+    }
+}
+
+$verwaist = $projekt->root() . '/' . Hfp::TEMPLATE_JAHR . '.txt';
+
+if (is_file($verwaist) && is_file($projekt->root() . '/' . Hfp::TEMPLATE_PROJEKT . '.txt')) {
+    echo "Verwaiste Datei löschen: ", Hfp::TEMPLATE_JAHR, ".txt\n";
+    $dryRun || unlink($verwaist);
+    $aenderungen++;
+}
+
+echo "\n", $aenderungen, $dryRun ? " Änderungen würden ausgeführt.\n" : " Änderungen ausgeführt.\n";

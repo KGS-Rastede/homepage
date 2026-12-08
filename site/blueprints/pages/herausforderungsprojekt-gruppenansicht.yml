@@ -1,64 +1,163 @@
-title: Übersicht über ein einzelnes Projekt
+# Eine Gruppe im Herausforderungsprojekt.
+# Logik dazu: site/plugins/hfp/src/GruppePage.php
+title: Gruppe im Herausforderungsprojekt
+icon: users
+num: default
 
+create:
+  fields:
+    - motto
+  status: listed
 
-fields:
-  kurzname:
-    help: Zwischen 10 und 50 Zeichen
-    type: text
-    minlength: 10
-    maxlength: 50
-    width: 1/2
-  teamlogo:
-    label: Teamlogo
-    type: files
-    min: 1
-    max: 1
-    multiple: false
-    layout: cards
-    query: page.images
-    ratio: 1/1
-    width: 1/2
-  teamfarbe:
-    label: Teamfarbe
-    type: select
-    options:
-      teamfarbe1: Farbe 1
-      bs-teamfarbe1: Farbe 2
-      bs-teamfarbe2: Farbe 2
-      bs-teamfarbe3: Farbe 3 
-      bs-teamfarbe4: Farbe 4
-      bs-teamfarbe5: Farbe 5 
-      bs-teamfarbe6: Farbe 6
-      bs-teamfarbe7: Farbe 7
-  text:
-    label: Inhalt
-    type: blocks
-    fieldsets:
-      - heading
-      - text
-      - list
-      - image
-      - gallery
-      - video
-      - local-video
-      - markdown
-      - audio
-      - horizontale-linie
-      - highlightfeld
-      - quote
-      - karousel
-      - accordion
-      - koordinate
-      - reiseroute
-  gallery:
-    type: files
-    uploads: bildherausforderungsprojekt
-    query: page.images
-    label: Fotos aus dem Projekt
-    help: Hier nur Fotos, KEINE PDF-Dateien
-    layout: cardlets
-    image:
-      cover: true
-      ratio: 1/1
+# Die Rolle hfp verwaltet ihre Gruppen selbst
+options:
+  changeSlug:
+    hfp: true
+  delete:
+    hfp: true
+  duplicate:
+    hfp: true
 
+buttons:
+  - hfp-station
+  - open
+  - preview
+  - "-"
+  - settings
+  - status
 
+tabs:
+  steckbrief:
+    label: Steckbrief
+    icon: users
+    columns:
+      main:
+        width: 2/3
+        fields:
+          motto:
+            label: Ziel / Motto
+            type: text
+            maxlength: 120
+            help: Ein Satz zur Herausforderung, z. B. „Mit dem Rad nach Cuxhaven“. Steht auch auf der Kachel in der Jahresübersicht.
+          # Altes Feld bis 2025, nicht mehr sichtbar. Bleibt erhalten, weil Kirby
+          # beim Speichern Felder löscht, die nicht im Blueprint stehen.
+          kurzname:
+            type: hidden
+          text:
+            label: Inhalt
+            type: blocks
+            fieldsets:
+              - heading
+              - text
+              - list
+              - image
+              - gallery
+              - video
+              - local-video
+              - markdown
+              - audio
+              - horizontale-linie
+              - highlightfeld
+              - quote
+              - karousel
+              - accordion
+              - koordinate
+              - reiseroute
+      sidebar:
+        width: 1/3
+        sticky: true
+        fields:
+          teamlogo:
+            label: Teamlogo
+            type: files
+            multiple: false
+            layout: cards
+            query: page.images
+            image:
+              ratio: 1/1
+              back: white
+          teamfarbe:
+            label: Teamfarbe
+            type: color
+            mode: options
+            # Muss mit Kgs\Hfp\Hfp::FARBEN übereinstimmen
+            options:
+              "#0e5499": KGS-Blau
+              "#0f766e": Petrol
+              "#15803d": Grün
+              "#7c3aed": Violett
+              "#be185d": Magenta
+              "#b91c1c": Rot
+              "#c2410c": Orange
+              "#475569": Schiefer
+          extern_link:
+            label: Externer Link
+            type: url
+            help: z. B. Edumaps mit den Tagesfotos
+          extern_label:
+            label: Beschriftung des Links
+            type: text
+            placeholder: Tagesfotos ansehen
+          ohne_route:
+            label: Ortsfestes Projekt
+            type: toggle
+            text:
+              - Gruppe ist unterwegs
+              - Gruppe bleibt an einem Ort
+            help: Ortsfeste Gruppen melden keine Stationen und fehlen nicht in der Tagesübersicht.
+
+  stationen:
+    label: Stationen
+    icon: pin
+    fields:
+      stationen:
+        label: Stationen
+        type: structure
+        sortBy: datum desc
+        help: Am schnellsten über „Station eintragen“ oben oder in der Tagesübersicht des Jahres.
+        columns:
+          datum:
+            width: 1/4
+          ort:
+            width: 1/4
+          notiz:
+            width: 1/2
+        fields:
+          datum:
+            label: Datum
+            type: date
+            display: DD.MM.YYYY
+            required: true
+            default: today
+            width: 1/2
+          ort:
+            label: Ort
+            type: text
+            required: true
+            width: 1/2
+          notiz:
+            label: Notiz
+            type: textarea
+            buttons: false
+            size: small
+          foto:
+            label: Foto
+            type: files
+            multiple: false
+            query: page.images
+            uploads: bildherausforderungsprojekt
+
+  fotos:
+    label: Fotos
+    icon: image
+    fields:
+      gallery:
+        type: files
+        uploads: bildherausforderungsprojekt
+        query: page.images
+        label: Fotos aus dem Projekt
+        help: Hier nur Fotos, KEINE PDF-Dateien
+        layout: cardlets
+        image:
+          cover: true
+          ratio: 1/1

@@ -1,37 +1,45 @@
-<?php snippet('default-page-layout', slots: true);
+<?php
+/**
+ * Ein Jahr des Herausforderungsprojekts mit allen Gruppen.
+ * @var Kgs\Hfp\JahrPage $page
+ */
+$gruppen = $page->gruppen();
+
+snippet('default-page-layout', slots: true);
 slot();
 ?>
 
+<div class="mt-4 flex flex-wrap items-center gap-3 text-sm text-slate-600 dark:text-slate-300">
+  <?php snippet('hfp/phase', ['jahr' => $page]); ?>
+  <?php if ($zeitraum = $page->zeitraum()): ?>
+    <span><i class="bi bi-calendar-event" aria-hidden="true"></i> <?= $zeitraum ?></span>
+  <?php endif; ?>
+  <?php if ($gruppen->count()): ?>
+    <span><i class="bi bi-people-fill" aria-hidden="true"></i> <?= $gruppen->count() ?> Gruppen</span>
+  <?php endif; ?>
+  <a href="<?= $page
+    ->parent()
+    ->url() ?>" class="ml-auto font-medium text-kgs-blue hover:underline dark:text-kgs-lblue">
+    Alle Jahre
+  </a>
+</div>
+
 <?= $page->text()->toBlocks() ?>
 
-<div class="container">
-
-  <div class="mx-auto max-w-2xl px-4 py-16 sm:px-6 sm:py-24 lg:max-w-7xl lg:px-8">
-    <div class="grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 xl:gap-x-8">
-
-      <?php foreach ($page->children() as $unterprojekt): ?>
-        <a href="<?= $unterprojekt->url() ?>">
-          <div class="group aspect-h-1 aspect-w-1 w-full overflow-hidden rounded-lg xl:aspect-h-8 xl:aspect-w-7">
-
-            <img src="<?= $unterprojekt->teamlogo()->toFile()->url() ?>"
-              class="aspect-[3/2] w-full rounded-2xl object-cover" alt="<?= $unterprojekt->teamlogo()->toFile()?->alt()->or($unterprojekt->title()) ?>">
-            <div class="mt-1">
-              <h3 class="mt-3 text-lg font-semibold leading-6 text-slate-900 group-hover:text-slate-600">
-                <?= $unterprojekt->title() ?>
-              </h3>
-              <p class="mt-5 leading-2 text-slate-600">
-                <?= $unterprojekt->heading() ?>
-              </p>
-            </div>
-          </div>
-
-        </a>
-
+<?php if ($gruppen->count()): ?>
+  <section aria-labelledby="hfp-gruppen" class="mt-10">
+    <h2 id="hfp-gruppen" class="sr-only">Gruppen</h2>
+    <div class="grid grid-cols-2 gap-4 sm:gap-6 md:grid-cols-3 xl:grid-cols-4">
+      <?php foreach ($gruppen as $gruppe): ?>
+        <?php snippet('hfp/gruppen-kachel', ['gruppe' => $gruppe]); ?>
       <?php endforeach; ?>
-
     </div>
-  </div>
-</div>
+  </section>
+<?php elseif ($page->phase() === 'planung'): ?>
+  <p class="mt-10 rounded-xl bg-slate-50 p-6 text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+    Die Gruppen stehen noch nicht fest. Sobald sie sich gefunden haben, stellen sie sich hier vor.
+  </p>
+<?php endif; ?>
 
 <?php snippet('sidebar'); ?>
 
