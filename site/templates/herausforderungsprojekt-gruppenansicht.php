@@ -27,31 +27,41 @@ slot();
 
 <div class="mt-6 grid grid-cols-1 gap-8 md:grid-cols-3">
   <div class="md:order-last">
-    <div class="mx-auto aspect-square max-w-xs overflow-hidden rounded-lg border border-slate-200 bg-slate-100 md:max-w-none dark:border-slate-700 dark:bg-slate-700">
-      <?php if ($logo): ?>
-        <?= $logo->crop(600, 600)->html([
-          'alt' => $logo
-            ->alt()
-            ->or('Logo von ' . $page->title())
-            ->value(),
-          'class' => 'h-full w-full object-cover',
-        ]) ?>
-      <?php else: ?>
-        <div class="flex h-full w-full items-center justify-center text-6xl font-semibold text-white" style="background-color: <?= $page->farbe() ?>" aria-hidden="true">
-          <?= $page->initialen() ?>
-        </div>
-      <?php endif; ?>
-    </div>
+    <?php if ($logo): ?>
+      <?= $logo->resize(800, 800)->html([
+        'alt' => $logo
+          ->alt()
+          ->or('Logo von ' . $page->title())
+          ->value(),
+        'class' =>
+          'mx-auto max-h-96 w-full max-w-xs rounded-lg border border-slate-200 object-cover md:max-w-none dark:border-slate-700',
+      ]) ?>
+    <?php else: ?>
+      <div class="mx-auto flex aspect-square w-full max-w-xs items-center justify-center rounded-lg text-6xl font-semibold text-white md:max-w-none" style="background-color: <?= $page->farbe() ?>" aria-hidden="true">
+        <?= $page->initialen() ?>
+      </div>
+    <?php endif; ?>
   </div>
 
-  <div class="md:col-span-2">
+  <div class="space-y-4 md:col-span-2">
     <?php if ($page->motto()->isNotEmpty()): ?>
       <p class="text-xl font-medium leading-snug text-slate-900 dark:text-white">
         <?= $page->motto()->esc() ?>
       </p>
     <?php endif; ?>
 
-    <?= $page->text()->toBlocks() ?>
+    <?php foreach ($page->steckbrief() as $block): ?>
+      <?php if ($block->type() === 'heading'): ?>
+        <?php
+        // Überschriften stehen bei den Gruppen meist für den Einleitungssatz
+        ?>
+        <p class="text-lg font-medium leading-relaxed text-slate-900 dark:text-white">
+          <?= $block->text() ?>
+        </p>
+      <?php else: ?>
+        <?= $block ?>
+      <?php endif; ?>
+    <?php endforeach; ?>
 
     <?php if ($extern): ?>
       <a href="<?= esc(

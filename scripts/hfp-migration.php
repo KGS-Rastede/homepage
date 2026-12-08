@@ -18,6 +18,8 @@
  *   Palette ersetzen, reihum nach Position. So bleibt die Website-Ansicht gleich.
  * - Gruppen: `kurzname` wird zum `motto`, wenn er ein echtes Motto ist
  *   (mindestens drei Wörter und deutlich anders als der Gruppenname)
+ * - Gruppen: ein Edumaps-Link, der als eigener Absatz im Text steht, wird zum
+ *   Knopf „Tagesfotos auf Edumaps“ (Felder extern_link/extern_label)
  * - Verwaiste Datei herausforderungsprojekt-jahrgang.txt in der Projektseite löschen
  *   (die Seite hat zusätzlich herausforderungsprojekt.txt, die gilt)
  *
@@ -103,10 +105,35 @@ foreach ($projekt->childrenAndDrafts() as $jahr) {
             $update['motto'] = $kurzname;
         }
 
+        // Edumaps-Link aus dem Text in das Feld extern_link verschieben.
+        // Gesucht wird ein Absatz, der nur aus dem Link besteht.
+        if ($gruppe->content()->get('extern_link')->isEmpty()) {
+            $bloecke = json_decode((string)$gruppe->content()->get('text')->value(), true) ?: [];
+            $muster  = '#<p>\s*<a href="(https?://[^"]*edumaps\.de[^"]*)"[^>]*>[^<]*</a>\s*</p>#i';
+
+            foreach ($bloecke as $i => $block) {
+                $html = $block['content']['text'] ?? '';
+
+                if (($block['type'] ?? '') === 'text' && preg_match($muster, $html, $treffer)) {
+                    $rest = trim(preg_replace($muster, '', $html, 1));
+                    $bloecke[$i]['content']['text'] = $rest;
+
+                    if (trim(strip_tags($rest)) === '') {
+                        unset($bloecke[$i]);
+                    }
+
+                    $update['extern_link']  = html_entity_decode($treffer[1]);
+                    $update['extern_label'] = 'Tagesfotos auf Edumaps';
+                    $update['text']         = json_encode(array_values($bloecke), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+                    break;
+                }
+            }
+        }
+
         if ($update !== []) {
             echo '  ', $jahr->slug(), '/', $gruppe->slug(), ': ';
             echo implode(', ', array_map(
-                fn ($feld, $wert) => $feld . ' = ' . $wert,
+                fn ($feld, $wert) => $feld . ' = ' . ($feld === 'text' ? '(Link entfernt)' : $wert),
                 array_keys($update),
                 $update
             )), "\n";

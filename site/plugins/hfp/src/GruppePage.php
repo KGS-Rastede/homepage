@@ -3,6 +3,8 @@
 namespace Kgs\Hfp;
 
 use Kgs\Bereichsrechte\BereichsPage;
+use Kirby\Cms\Block;
+use Kirby\Cms\Blocks;
 use Kirby\Cms\File;
 use Kirby\Cms\Files;
 use Kirby\Cms\Structure;
@@ -82,14 +84,46 @@ class GruppePage extends BereichsPage
   }
 
   /**
-   * Fotos der Galerie (ohne PDFs o. Ä.).
+   * Ist die Datei das Teamlogo? Viele Gruppen haben das Logo ein zweites Mal
+   * hochgeladen, deshalb zählen auch Bilder mit denselben Abmessungen.
+   */
+  public function istLogo(File|null $datei): bool
+  {
+    $logo = $this->logo();
+
+    if ($logo === null || $datei === null) {
+      return false;
+    }
+
+    return $datei->id() === $logo->id() ||
+      ($datei->width() === $logo->width() &&
+        $datei->height() === $logo->height());
+  }
+
+  /**
+   * Fotos der Galerie (ohne PDFs und ohne das Logo).
    */
   public function fotos(): Files
   {
     return $this->content()
       ->get('gallery')
       ->toFiles()
-      ->filterBy('type', 'image');
+      ->filterBy('type', 'image')
+      ->filter(fn(File $foto) => $this->istLogo($foto) === false);
+  }
+
+  /**
+   * Steckbrief-Text ohne Bildblöcke, die nur das Logo wiederholen.
+   */
+  public function steckbrief(): Blocks
+  {
+    return $this->content()
+      ->get('text')
+      ->toBlocks()
+      ->filter(
+        fn(Block $block) => $block->type() !== 'image' ||
+          $this->istLogo($block->content()->get('image')->toFile()) === false,
+      );
   }
 
   /**
