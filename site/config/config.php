@@ -23,6 +23,9 @@ return array_merge($secrets, [
     // Responsive Bilder: Kirby rendert die Größen beim ersten Abruf selbst
     // https://getkirby.com/docs/guide/files/resize-images-on-the-fly
     'thumbs' => [
+        // GD wie bisher, dreht Handyfotos aber auch ohne PHP-exif richtig
+        // (site/plugins/bildausrichtung)
+        'driver' => 'gd-ausgerichtet',
         'srcsets' => [
             // Banner der Startseite (volle Bildschirmbreite)
             'banner' => [

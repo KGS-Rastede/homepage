@@ -28,14 +28,12 @@ slot();
 <div class="mt-6 grid grid-cols-1 gap-8 md:grid-cols-3">
   <div class="md:order-last">
     <?php if ($logo): ?>
-      <?= $logo->resize(800, 800)->html([
-        'alt' => $logo
+      <img src="<?= $logo->resize(800, 800)->url() ?>"
+        alt="<?= $logo
           ->alt()
           ->or('Logo von ' . $page->title())
-          ->value(),
-        'class' =>
-          'mx-auto max-h-96 w-full max-w-xs rounded-lg border border-slate-200 object-cover md:max-w-none dark:border-slate-700',
-      ]) ?>
+          ->esc() ?>"
+        class="mx-auto max-h-96 w-full max-w-xs rounded-lg border border-slate-200 object-cover md:max-w-none dark:border-slate-700">
     <?php else: ?>
       <div class="mx-auto flex aspect-square w-full max-w-xs items-center justify-center rounded-lg text-6xl font-semibold text-white md:max-w-none" style="background-color: <?= $page->farbe() ?>" aria-hidden="true">
         <?= $page->initialen() ?>
@@ -101,11 +99,9 @@ slot();
             <?php endif; ?>
           </div>
           <?php if ($foto = $station->foto()->toFile()): ?>
-            <?= $foto->crop(240, 180)->html([
-              'alt' => $foto->alt()->or($station->ort())->value(),
-              'class' => 'mt-2 w-32 rounded-md object-cover sm:mt-0',
-              'loading' => 'lazy',
-            ]) ?>
+            <img src="<?= $foto->crop(240, 180)->url() ?>"
+              alt="<?= $foto->alt()->or($station->ort())->esc() ?>"
+              class="mt-2 w-32 rounded-md object-cover sm:mt-0" loading="lazy">
           <?php endif; ?>
         </li>
       <?php endforeach; ?>

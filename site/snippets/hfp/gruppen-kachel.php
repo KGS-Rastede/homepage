@@ -12,11 +12,9 @@ $letzte = $gruppe->jahrSeite()?->istUnterwegs()
   class="group flex flex-col overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm transition hover:shadow-md focus:outline-none focus:ring-4 focus:ring-slate-300/25 dark:border-slate-700 dark:bg-slate-800">
   <div class="aspect-square overflow-hidden bg-slate-100 dark:bg-slate-700">
     <?php if ($logo): ?>
-      <?= $logo->crop(600, 600)->html([
-        'alt' => '',
-        'class' => 'h-full w-full object-cover',
-        'loading' => 'lazy',
-      ]) ?>
+      <img src="<?= $logo
+        ->crop(600, 600)
+        ->url() ?>" alt="" class="h-full w-full object-cover" loading="lazy">
     <?php else: ?>
       <div class="flex h-full w-full items-center justify-center text-4xl font-semibold text-white" style="background-color: <?= $gruppe->farbe() ?>" aria-hidden="true">
         <?= $gruppe->initialen() ?>
