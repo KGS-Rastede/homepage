@@ -51,7 +51,11 @@ if ($bilder === []) {
     @touchend="wischen($event.changedTouches[0].clientX)"
     class="m-auto max-h-none max-w-none bg-transparent p-0 backdrop:bg-black/90">
     <figure class="flex h-dvh w-dvw flex-col items-center justify-center gap-3 p-4" @click.self="schliessen()">
-      <img :src="bilder[i].src" :alt="bilder[i].alt" class="max-h-[80dvh] max-w-full object-contain">
+      <div class="relative flex items-center justify-center">
+        <img :src="bilder[i].src" :alt="bilder[i].alt" @load="laedt = false" @error="laedt = false"
+          :class="laedt && 'invisible'" class="max-h-[80dvh] max-w-full object-contain">
+        <span x-show="laedt" class="absolute size-8 animate-spin rounded-full border-2 border-white/30 border-t-white" aria-hidden="true"></span>
+      </div>
       <figcaption class="max-w-2xl text-center text-sm text-white/90">
         <span x-text="bilder[i].text"></span>
         <span class="ml-2 text-white/60" x-text="(i + 1) + ' / ' + bilder.length"></span>
@@ -86,9 +90,21 @@ if ($bilder === []) {
         bilder,
         i: 0,
         offen: false,
+        laedt: false,
         startX: null,
+        // Neues Bild erst zeigen, wenn es geladen ist, sonst blitzt das alte kurz auf
+        zeige(index) {
+          if (index !== this.i) {
+            this.laedt = true;
+            this.i = index;
+          }
+          [index + 1, index - 1].forEach((n) => {
+            const nachbar = this.bilder[(n + this.bilder.length) % this.bilder.length];
+            new Image().src = nachbar.src;
+          });
+        },
         oeffnen(index) {
-          this.i = index;
+          this.zeige(index);
           this.offen = true;
           this.$refs.dialog.showModal();
         },
@@ -96,10 +112,10 @@ if ($bilder === []) {
           this.$refs.dialog.close();
         },
         weiter() {
-          this.i = (this.i + 1) % this.bilder.length;
+          this.zeige((this.i + 1) % this.bilder.length);
         },
         zurueck() {
-          this.i = (this.i - 1 + this.bilder.length) % this.bilder.length;
+          this.zeige((this.i - 1 + this.bilder.length) % this.bilder.length);
         },
         wischen(endeX) {
           if (this.startX === null) return;

@@ -20,6 +20,8 @@
  *   (mindestens drei Wörter und deutlich anders als der Gruppenname)
  * - Gruppen: ein Edumaps-Link, der als eigener Absatz im Text steht, wird zum
  *   Knopf „Tagesfotos auf Edumaps“ (Felder extern_link/extern_label)
+ * - Projektseite: veraltete Abschnitte „Aktuell“, „Zeitplan“ (2023) und
+ *   „Archiv“ aus dem Text entfernen; aktuelles Jahr und Archiv zeigt die Seite selbst
  * - Verwaiste Datei herausforderungsprojekt-jahrgang.txt in der Projektseite löschen
  *   (die Seite hat zusätzlich herausforderungsprojekt.txt, die gilt)
  *
@@ -144,6 +146,38 @@ foreach ($projekt->childrenAndDrafts() as $jahr) {
 
         $index++;
     }
+}
+
+// Projektseite: veraltete Abschnitte entfernen. „Aktuell“ und „Zeitplan“
+// stammen von 2023, das „Archiv“ zeigt die Seite jetzt selbst an.
+// Ein Abschnitt reicht von seiner Überschrift bis vor die nächste.
+$veraltet = ['aktuell', 'zeitplan', 'archiv'];
+$bloecke  = json_decode((string)$projekt->content()->get('text')->value(), true) ?: [];
+$behalten = [];
+$weg      = false;
+
+foreach ($bloecke as $block) {
+    if (($block['type'] ?? '') === 'heading') {
+        $titel = mb_strtolower(trim(strip_tags($block['content']['text'] ?? '')));
+        $weg   = in_array($titel, $veraltet, true);
+    }
+
+    if ($weg === false) {
+        $behalten[] = $block;
+    }
+}
+
+// Trennlinie am Ende bleibt sonst allein stehen
+while ($behalten !== [] && (end($behalten)['type'] ?? '') === 'line') {
+    array_pop($behalten);
+}
+
+if (count($behalten) !== count($bloecke)) {
+    echo 'Projektseite: ', count($bloecke) - count($behalten), " Blöcke in den Abschnitten Aktuell, Zeitplan, Archiv entfernen\n";
+    $dryRun || $projekt->update([
+        'text' => json_encode($behalten, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
+    ]);
+    $aenderungen++;
 }
 
 $verwaist = $projekt->root() . '/' . Hfp::TEMPLATE_JAHR . '.txt';

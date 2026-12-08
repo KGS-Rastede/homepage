@@ -69,14 +69,26 @@ slot();
 <?php endif; ?>
 
 <?php snippet('sidebar'); ?>
-<?php snippet('related-blogs', [
-  'relatedBlogsTitle' => 'Berichte aus dem Herausforderungsprojekt',
-  'relatedBlogs' => page('blogs')
-    ?->children()
-    ->listed()
-    ->filterBy('tags', 'Herausforderungsprojekt', ',')
-    ->flip(),
-]); ?>
+<?php
+$blog = page('blogs');
+$berichte = $blog
+  ?->children()
+  ->listed()
+  ->filterBy('tags', 'Herausforderungsprojekt', ',')
+  ->flip();
+?>
+<?php if ($berichte?->count()): ?>
+  <?php snippet('related-blogs', [
+    'relatedBlogsTitle' => 'Berichte aus dem Herausforderungsprojekt',
+    'relatedBlogs' => $berichte->limit(3),
+  ]); ?>
+  <?php if ($berichte->count() > 3): ?>
+    <a href="<?= $blog->url() ?>?tag=Herausforderungsprojekt" class="mt-2 inline-flex items-center gap-2 text-sm font-semibold text-kgs-blue hover:underline dark:text-slate-100">
+      Alle <?= $berichte->count() ?> Berichte
+      <i class="bi bi-arrow-right" aria-hidden="true"></i>
+    </a>
+  <?php endif; ?>
+<?php endif; ?>
 
 <?php endslot(); ?>
 <?php endsnippet(); ?>

@@ -152,7 +152,7 @@ $navbar = page('navbar');
               ['pfad' => "/unterricht/bo-coaches", 'name' => "BO-Coaches. Hilfe bei der Berufsorientierung"],
               ['pfad' => "/unterricht/wettbewerbe", 'name' => "Wettbewerbe"],
               ['pfad' => "/unterricht/ag-angebot", 'name' => "Arbeitsgemeinschaften"],
-              ['pfad' => "/unterricht/herausforderungsprojekt/herausforderungsprojekt-2026", 'name' => "Herausforderungsprojekt 2026"]
+              ['pfad' => "/unterricht/herausforderungsprojekt", 'name' => "Herausforderungsprojekt"]
 
             ];
             snippet('menu/menu-category-column', [

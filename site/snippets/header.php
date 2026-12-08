@@ -35,7 +35,7 @@
   <meta name="theme-color" content="#ffffff">
 </head>
 
-<body class="antialiased">
+<body class="min-h-dvh antialiased">
 
   <?php snippet('menu/megamenu'); ?>
 

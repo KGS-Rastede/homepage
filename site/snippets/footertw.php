@@ -1,6 +1,7 @@
 <!-- Footer nach Tailkit m-s-footers-08 (With Links, Info and Newsletter), kompaktes Padding -->
+<!-- sticky top-[100dvh] + min-h-dvh am body: Footer steht auch bei kurzen Seiten unten -->
 <footer id="page-footer"
-    class="border-t border-slate-200 bg-slate-100 text-center dark:border-slate-700/75 dark:bg-slate-900 dark:text-slate-100 lg:text-left">
+    class="sticky top-[100dvh] border-t border-slate-200 bg-slate-100 text-center dark:border-slate-700/75 dark:bg-slate-900 dark:text-slate-100 lg:text-left">
 
     <div class="container mx-auto px-4 py-6 lg:px-8 lg:py-8 xl:max-w-7xl">
         <div class="grid grid-cols-1 gap-10 md:grid-cols-4 md:gap-6 lg:gap-10">
