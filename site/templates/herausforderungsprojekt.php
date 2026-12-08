@@ -10,7 +10,10 @@ snippet('default-page-layout', slots: true);
 slot();
 ?>
 
-<?= $page->text()->toBlocks() ?>
+<?php snippet('hfp/inhalt', [
+  'bloecke' => $page->text()->toBlocks(),
+  'titel' => $page->title()->value(),
+]); ?>
 
 <?php if ($aktuell): ?>
   <?php $anzahl = $aktuell->gruppen()->count(); ?>

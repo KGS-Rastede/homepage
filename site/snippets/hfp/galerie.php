@@ -32,7 +32,9 @@ if ($bilder === []) {
   json_encode($bilder, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
   'attr',
 ) ?>)"
-  class="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
+  class="grid grid-cols-2 gap-2 sm:grid-cols-3 <?= count($bilder) % 3 === 0
+    ? ''
+    : 'lg:grid-cols-4' ?>">
 
   <?php foreach ($fotos->values() as $index => $foto): ?>
     <button type="button" @click="oeffnen(<?= $index ?>)"

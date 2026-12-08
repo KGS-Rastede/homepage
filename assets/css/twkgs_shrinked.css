@@ -2382,6 +2382,9 @@
   .pl-4 {
     padding-left: calc(var(--spacing) * 4);
   }
+  .pl-5 {
+    padding-left: calc(var(--spacing) * 5);
+  }
   .pl-8 {
     padding-left: calc(var(--spacing) * 8);
   }
@@ -3867,6 +3870,9 @@
   }
   .dark\:border-indigo-800:where(.dark, .dark *) {
     border-color: var(--color-indigo-800);
+  }
+  .dark\:border-kgs-lblue:where(.dark, .dark *) {
+    border-color: var(--color-kgs-lblue);
   }
   .dark\:border-rose-900\/50:where(.dark, .dark *) {
     border-color: color-mix(in srgb, oklch(41% 0.159 10.272) 50%, transparent);

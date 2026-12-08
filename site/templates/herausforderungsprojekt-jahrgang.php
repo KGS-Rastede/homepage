@@ -27,7 +27,10 @@ slot();
   </a>
 </div>
 
-<?= $page->text()->toBlocks() ?>
+<?php snippet('hfp/inhalt', [
+  'bloecke' => $page->text()->toBlocks(),
+  'titel' => $page->title()->value(),
+]); ?>
 
 <?php if ($gruppen->count()): ?>
   <section aria-labelledby="hfp-gruppen" class="mt-12 scroll-mt-4">
