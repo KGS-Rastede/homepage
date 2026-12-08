@@ -16,134 +16,123 @@ snippet('default-page-layout', slots: true);
 slot();
 ?>
 
-<div style="--team: <?= $page->farbe() ?>">
+<?php if ($jahr): ?>
+  <div class="mt-2 border-b border-slate-200 pb-4 text-sm dark:border-slate-700">
+    <a href="<?= $jahr->url() ?>" class="inline-flex items-center gap-1 font-medium text-kgs-blue hover:underline dark:text-slate-100">
+      <i class="bi bi-arrow-left" aria-hidden="true"></i>
+      <?= $jahr->title()->esc() ?>
+    </a>
+  </div>
+<?php endif; ?>
 
-  <section class="mt-4 flex flex-col gap-6 overflow-hidden rounded-2xl bg-(--team) p-6 text-white sm:flex-row sm:items-center lg:p-8">
-    <div class="size-28 shrink-0 overflow-hidden rounded-2xl shadow-lg ring-4 ring-white/30 sm:size-36 <?= $logo
-      ? 'bg-white'
-      : 'bg-white/15' ?>">
+<div class="mt-6 grid grid-cols-1 gap-8 md:grid-cols-3">
+  <div class="md:order-last">
+    <div class="mx-auto aspect-square max-w-xs overflow-hidden rounded-lg border border-slate-200 bg-slate-100 md:max-w-none dark:border-slate-700 dark:bg-slate-700">
       <?php if ($logo): ?>
-        <img src="<?= $logo->crop(400, 400)->url() ?>"
-          alt="<?= $logo
+        <?= $logo->crop(600, 600)->html([
+          'alt' => $logo
             ->alt()
             ->or('Logo von ' . $page->title())
-            ->esc() ?>"
-          class="h-full w-full object-cover">
+            ->value(),
+          'class' => 'h-full w-full object-cover',
+        ]) ?>
       <?php else: ?>
-        <div class="flex h-full w-full items-center justify-center text-4xl font-bold" aria-hidden="true">
+        <div class="flex h-full w-full items-center justify-center text-6xl font-semibold text-white" style="background-color: <?= $page->farbe() ?>" aria-hidden="true">
           <?= $page->initialen() ?>
         </div>
       <?php endif; ?>
     </div>
+  </div>
 
-    <div class="flex flex-col gap-3">
-      <?php if ($jahr): ?>
-        <a href="<?= $jahr->url() ?>" class="text-sm font-semibold uppercase tracking-wide text-white/80 hover:text-white">
-          <?= $jahr->title()->esc() ?>
-        </a>
-      <?php endif; ?>
-
-      <p class="text-xl font-semibold leading-snug lg:text-2xl">
-        <?= $page->motto()->or('Gruppe im Herausforderungsprojekt')->esc() ?>
+  <div class="md:col-span-2">
+    <?php if ($page->motto()->isNotEmpty()): ?>
+      <p class="text-xl font-medium leading-snug text-slate-900 dark:text-white">
+        <?= $page->motto()->esc() ?>
       </p>
+    <?php endif; ?>
 
-      <?php if ($extern): ?>
-        <a href="<?= esc(
-          $extern['url'],
-          'attr',
-        ) ?>" target="_blank" rel="noopener"
-          class="inline-flex w-fit items-center gap-2 rounded-full bg-white px-5 py-2 text-sm font-semibold text-slate-900 hover:bg-white/90">
-          <?= esc($extern['label']) ?>
-          <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i>
+    <?= $page->text()->toBlocks() ?>
+
+    <?php if ($extern): ?>
+      <a href="<?= esc(
+        $extern['url'],
+        'attr',
+      ) ?>" target="_blank" rel="noopener"
+        class="mt-6 inline-flex items-center gap-2 rounded-md border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-800 transition hover:border-slate-600 hover:text-kgs-blue focus:outline-none focus:ring-4 focus:ring-slate-300/25 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100">
+        <?= esc($extern['label']) ?>
+        <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i>
+      </a>
+    <?php endif; ?>
+  </div>
+</div>
+
+<?php if ($stationen->count()): ?>
+  <section aria-labelledby="hfp-stationen" class="mt-12">
+    <h2 id="hfp-stationen" class="mb-4 text-2xl font-semibold">Stationen</h2>
+
+    <ol class="divide-y divide-slate-200 rounded-lg border border-slate-200 bg-white dark:divide-slate-700 dark:border-slate-700 dark:bg-slate-800">
+      <?php foreach ($stationen as $station): ?>
+        <li class="grid gap-x-6 gap-y-1 p-4 sm:grid-cols-[7rem_1fr_auto]">
+          <time datetime="<?= $station
+            ->datum()
+            ->toDate(
+              'Y-m-d',
+            ) ?>" class="text-sm text-slate-500 tabular-nums dark:text-slate-400">
+            <?= $station->datum()->toDate('d.m.Y') ?>
+          </time>
+          <div>
+            <p class="font-semibold text-slate-900 dark:text-white"><?= $station
+              ->ort()
+              ->esc() ?></p>
+            <?php if ($station->notiz()->isNotEmpty()): ?>
+              <p class="mt-1 text-sm text-slate-600 dark:text-slate-300">
+                <?= $station->notiz()->escape()->nl2br() ?>
+              </p>
+            <?php endif; ?>
+          </div>
+          <?php if ($foto = $station->foto()->toFile()): ?>
+            <?= $foto->crop(240, 180)->html([
+              'alt' => $foto->alt()->or($station->ort())->value(),
+              'class' => 'mt-2 w-32 rounded-md object-cover sm:mt-0',
+              'loading' => 'lazy',
+            ]) ?>
+          <?php endif; ?>
+        </li>
+      <?php endforeach; ?>
+    </ol>
+  </section>
+<?php endif; ?>
+
+<?php if ($fotos->count()): ?>
+  <section aria-labelledby="hfp-fotos" class="mt-12">
+    <h2 id="hfp-fotos" class="mb-4 text-2xl font-semibold">Fotos</h2>
+    <?php snippet('hfp/galerie', [
+      'fotos' => $fotos,
+      'titel' => $page->title()->value(),
+    ]); ?>
+  </section>
+<?php endif; ?>
+
+<?php if ($jahr && ($vorher || $nachher)): ?>
+  <nav aria-label="Weitere Gruppen" class="mt-12 flex flex-wrap justify-between gap-4 border-t border-slate-200 pt-4 text-sm dark:border-slate-700">
+    <div>
+      <?php if ($vorher): ?>
+        <a href="<?= $vorher->url() ?>" class="inline-flex items-center gap-1 font-medium text-kgs-blue hover:underline dark:text-slate-100">
+          <i class="bi bi-arrow-left" aria-hidden="true"></i>
+          <?= $vorher->title()->esc() ?>
         </a>
       <?php endif; ?>
     </div>
-  </section>
-
-  <div class="mt-8">
-    <?= $page->text()->toBlocks() ?>
-  </div>
-
-  <?php if ($stationen->count()): ?>
-    <section aria-labelledby="hfp-stationen" class="mt-10">
-      <h2 id="hfp-stationen" class="border-t pt-4 text-2xl font-semibold">Stationen</h2>
-
-      <ol class="mt-6 space-y-6 border-l-4 border-(--team) pl-6">
-        <?php foreach ($stationen as $station): ?>
-          <li class="relative">
-            <span class="absolute -left-[2.15rem] top-1 size-4 rounded-full border-4 border-white bg-(--team) dark:border-slate-900" aria-hidden="true"></span>
-            <div class="flex flex-col gap-3 sm:flex-row sm:items-start">
-              <div class="flex-1">
-                <p class="text-sm font-medium text-slate-500 dark:text-slate-400">
-                  <time datetime="<?= $station
-                    ->datum()
-                    ->toDate('Y-m-d') ?>"><?= $station
-  ->datum()
-  ->toDate('d.m.Y') ?></time>
-                </p>
-                <p class="text-lg font-semibold text-slate-900 dark:text-slate-100"><?= $station
-                  ->ort()
-                  ->esc() ?></p>
-                <?php if ($station->notiz()->isNotEmpty()): ?>
-                  <p class="mt-1 text-slate-600 dark:text-slate-300"><?= $station
-                    ->notiz()
-                    ->escape()
-                    ->nl2br() ?></p>
-                <?php endif; ?>
-              </div>
-              <?php if ($foto = $station->foto()->toFile()): ?>
-                <img src="<?= $foto->crop(320, 240)->url() ?>" alt="<?= $foto
-  ->alt()
-  ->or($station->ort())
-  ->esc() ?>"
-                  class="w-40 rounded-lg object-cover shadow-sm" loading="lazy">
-              <?php endif; ?>
-            </div>
-          </li>
-        <?php endforeach; ?>
-      </ol>
-    </section>
-  <?php endif; ?>
-
-  <?php if ($fotos->count()): ?>
-    <section aria-labelledby="hfp-fotos" class="mt-10">
-      <h2 id="hfp-fotos" class="mb-6 border-t pt-4 text-2xl font-semibold">Fotos</h2>
-      <?php snippet('hfp/galerie', [
-        'fotos' => $fotos,
-        'titel' => $page->title()->value(),
-      ]); ?>
-    </section>
-  <?php endif; ?>
-
-  <?php if ($gruppen): ?>
-    <nav aria-label="Weitere Gruppen" class="mt-12 grid grid-cols-1 gap-3 border-t pt-6 text-sm sm:grid-cols-3">
-      <div>
-        <?php if ($vorher): ?>
-          <a href="<?= $vorher->url() ?>" class="font-medium text-kgs-blue hover:underline dark:text-kgs-lblue">
-            <i class="bi bi-arrow-left" aria-hidden="true"></i> <?= $vorher
-              ->title()
-              ->esc() ?>
-          </a>
-        <?php endif; ?>
-      </div>
-      <div class="sm:text-center">
-        <a href="<?= $jahr->url() ?>" class="font-medium text-kgs-blue hover:underline dark:text-kgs-lblue">
-          Alle Gruppen <?= $jahr->jahrZahl() ?>
+    <div>
+      <?php if ($nachher): ?>
+        <a href="<?= $nachher->url() ?>" class="inline-flex items-center gap-1 font-medium text-kgs-blue hover:underline dark:text-slate-100">
+          <?= $nachher->title()->esc() ?>
+          <i class="bi bi-arrow-right" aria-hidden="true"></i>
         </a>
-      </div>
-      <div class="sm:text-right">
-        <?php if ($nachher): ?>
-          <a href="<?= $nachher->url() ?>" class="font-medium text-kgs-blue hover:underline dark:text-kgs-lblue">
-            <?= $nachher
-              ->title()
-              ->esc() ?> <i class="bi bi-arrow-right" aria-hidden="true"></i>
-          </a>
-        <?php endif; ?>
-      </div>
-    </nav>
-  <?php endif; ?>
-
-</div>
+      <?php endif; ?>
+    </div>
+  </nav>
+<?php endif; ?>
 
 <?php snippet('sidebar'); ?>
 

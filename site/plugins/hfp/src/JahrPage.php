@@ -131,6 +131,24 @@ class JahrPage extends BereichsPage
   }
 
   /**
+   * Bild für Übersichten: das Titelbild, sonst das erste Gruppenlogo.
+   */
+  public function vorschaubild(): File|null
+  {
+    if ($titelbild = $this->titelbildDatei()) {
+      return $titelbild;
+    }
+
+    foreach ($this->gruppen() as $gruppe) {
+      if ($logo = $gruppe->logo()) {
+        return $logo;
+      }
+    }
+
+    return null;
+  }
+
+  /**
    * Tagesübersicht für das Panel als Markdown
    * (Blueprint: Info-Feld mit text: "{{ page.heuteInfo }}").
    *
@@ -140,14 +158,13 @@ class JahrPage extends BereichsPage
   public function heuteInfo(): string
   {
     if ($this->istUnterwegs() === false) {
-      $zeitraum = $this->zeitraum() ?: 'Start und Ende rechts eintragen';
+      $zeitraum = $this->zeitraum() ?: 'Zeitraum noch nicht eingetragen';
 
-      return '**' .
-        $this->phaseLabel() .
-        '** · ' .
-        $zeitraum .
-        "\n\n" .
-        'Sobald die Gruppen unterwegs sind, steht hier jeden Tag, welche Gruppe schon eine Station gemeldet hat.';
+      return sprintf(
+        "**%s** · %s\n\nWährend der Projektwochen steht hier, welche Gruppen heute schon eine Station gemeldet haben.",
+        $this->phaseLabel(),
+        $zeitraum,
+      );
     }
 
     $heute = date('Y-m-d');
@@ -162,39 +179,43 @@ class JahrPage extends BereichsPage
 
     foreach ($gruppen as $gruppe) {
       $letzte = $gruppe->letzteStation();
-      $link =
-        '[' .
-        $gruppe->title()->value() .
-        '](' .
-        $gruppe->panel()->url() .
-        '?tab=stationen)';
+      $link = sprintf(
+        '[%s](%s?tab=stationen)',
+        $gruppe->title()->value(),
+        $gruppe->panel()->url(),
+      );
 
       if ($gruppe->hatGemeldet($heute)) {
-        $gemeldet[] = '- ✓ ' . $link . ' – ' . $letzte?->ort()->value();
+        $gemeldet[] = sprintf('- %s: %s', $link, $letzte?->ort()->value());
+      } elseif ($letzte !== null) {
+        $offen[] = sprintf(
+          '- %s: zuletzt %s am %s',
+          $link,
+          $letzte->ort()->value(),
+          $letzte->datum()->toDate('d.m.'),
+        );
       } else {
-        $offen[] =
-          '- ✗ ' .
-          $link .
-          ' – ' .
-          ($letzte
-            ? 'zuletzt ' .
-              $letzte->ort()->value() .
-              ' (' .
-              $letzte->datum()->toDate('d.m.') .
-              ')'
-            : 'noch keine Station');
+        $offen[] = sprintf('- %s: noch keine Station', $link);
       }
     }
 
-    $kopf =
-      '**' .
-      count($gemeldet) .
-      ' von ' .
-      $gruppen->count() .
-      ' Gruppen haben heute (' .
-      date('d.m.') .
-      ') gemeldet**';
+    $teile = [
+      sprintf(
+        '**%d von %d Gruppen haben heute (%s) eine Station gemeldet.**',
+        count($gemeldet),
+        $gruppen->count(),
+        date('d.m.'),
+      ),
+    ];
 
-    return $kopf . "\n\n" . implode("\n", [...$offen, ...$gemeldet]);
+    if ($offen !== []) {
+      $teile[] = "Noch offen:\n" . implode("\n", $offen);
+    }
+
+    if ($gemeldet !== []) {
+      $teile[] = "Gemeldet:\n" . implode("\n", $gemeldet);
+    }
+
+    return implode("\n\n", $teile);
   }
 }

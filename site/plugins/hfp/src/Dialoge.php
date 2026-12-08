@@ -194,7 +194,8 @@ class Dialoge
         $gemeldet = $gruppe->hatGemeldet($heute);
         $options[] = [
           'value' => $gruppe->slug(),
-          'text' => $gruppe->title()->value() . ($gemeldet ? ' ✓' : ''),
+          'text' =>
+            $gruppe->title()->value() . ($gemeldet ? ' (heute gemeldet)' : ''),
         ];
 
         // Vorauswahl: erste Gruppe, die heute noch fehlt
@@ -209,7 +210,6 @@ class Dialoge
         'options' => $options,
         'required' => true,
         'empty' => false,
-        'help' => '✓ = hat heute schon eine Station',
       ];
 
       $value['gruppe'] = $offen ?? ($options[0]['value'] ?? '');

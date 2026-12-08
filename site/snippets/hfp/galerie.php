@@ -32,21 +32,16 @@ if ($bilder === []) {
   json_encode($bilder, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
   'attr',
 ) ?>)"
-  class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+  class="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
 
   <?php foreach ($fotos->values() as $index => $foto): ?>
     <button type="button" @click="oeffnen(<?= $index ?>)"
-      class="group relative aspect-square overflow-hidden rounded-xl bg-slate-100 focus:outline-none focus-visible:ring-4 focus-visible:ring-kgs-blue/40">
+      class="aspect-square overflow-hidden rounded-md bg-slate-100 transition hover:opacity-90 focus:outline-none focus-visible:ring-4 focus-visible:ring-slate-300 dark:bg-slate-700">
       <img src="<?= $foto->crop(500, 500)->url() ?>" alt="<?= esc(
   $bilder[$index]['alt'],
   'attr',
 ) ?>"
-        class="h-full w-full object-cover transition duration-300 group-hover:scale-105" loading="lazy">
-      <?php if ($foto->ort()->isNotEmpty()): ?>
-        <span class="absolute inset-x-0 bottom-0 bg-linear-to-t from-black/70 to-transparent px-2 pb-1.5 pt-6 text-left text-xs font-medium text-white">
-          <?= $foto->ort()->esc() ?>
-        </span>
-      <?php endif; ?>
+        class="h-full w-full object-cover" loading="lazy">
     </button>
   <?php endforeach; ?>
 
@@ -56,8 +51,8 @@ if ($bilder === []) {
     @touchend="wischen($event.changedTouches[0].clientX)"
     class="m-auto max-h-none max-w-none bg-transparent p-0 backdrop:bg-black/90">
     <figure class="flex h-dvh w-dvw flex-col items-center justify-center gap-3 p-4" @click.self="schliessen()">
-      <img :src="bilder[i].src" :alt="bilder[i].alt" class="max-h-[80dvh] max-w-full rounded-lg object-contain shadow-2xl">
-      <figcaption class="max-w-2xl text-center text-sm text-white">
+      <img :src="bilder[i].src" :alt="bilder[i].alt" class="max-h-[80dvh] max-w-full object-contain">
+      <figcaption class="max-w-2xl text-center text-sm text-white/90">
         <span x-text="bilder[i].text"></span>
         <span class="ml-2 text-white/60" x-text="(i + 1) + ' / ' + bilder.length"></span>
       </figcaption>
