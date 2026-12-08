@@ -1,0 +1,11 @@
+# Alte HFP-Bilder, die nicht in der Galerie ausgewählt waren (meist doppelt
+# hochgeladen). Von scripts/hfp-migration.php gesetzt; erscheinen weder im
+# Foto-Tab noch auf der Website, bleiben aber erhalten.
+title: Bild Herausforderungsprojekt (nicht verwendet)
+
+accept: image/*
+
+fields:
+  alt:
+    label: Kurzbeschreibung
+    type: textarea

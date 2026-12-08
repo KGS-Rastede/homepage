@@ -20,6 +20,9 @@
  *   (mindestens drei Wörter und deutlich anders als der Gruppenname)
  * - Gruppen: ein Edumaps-Link, der als eigener Absatz im Text steht, wird zum
  *   Knopf „Tagesfotos auf Edumaps“ (Felder extern_link/extern_label)
+ * - Fotos: bisherige Auswahl (gallery) bekommt Sortiernummern für den neuen
+ *   Foto-Tab; nicht ausgewählte Doppel-Uploads werden ausgeblendet (Vorlage
+ *   bildherausforderungsprojekt-archiv), nicht gelöscht
  * - Projektseite: veraltete Abschnitte „Aktuell“, „Zeitplan“ (2023) und
  *   „Archiv“ aus dem Text entfernen; aktuelles Jahr und Archiv zeigt die Seite selbst
  * - Verwaiste Datei herausforderungsprojekt-jahrgang.txt in der Projektseite löschen
@@ -128,6 +131,37 @@ foreach ($projekt->childrenAndDrafts() as $jahr) {
                     $update['extern_label'] = 'Tagesfotos auf Edumaps';
                     $update['text']         = json_encode(array_values($bloecke), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
                     break;
+                }
+            }
+        }
+
+        // Fotos: Der Tab „Fotos“ zeigt jetzt alle Bilder mit der Vorlage
+        // bildherausforderungsprojekt. Die bisherige Auswahl (Feld gallery)
+        // bekommt Sortiernummern in ihrer Reihenfolge; nicht ausgewählte
+        // Bilder (meist Doppel-Uploads) bekommen die Vorlage
+        // bildherausforderungsprojekt-archiv und verschwinden aus dem Tab.
+        // Gelöscht wird nichts.
+        $auswahl = $gruppe->content()->get('gallery')->toFiles();
+
+        if ($auswahl->count() > 0) {
+            $nr = 0;
+
+            foreach ($auswahl as $foto) {
+                $nr++;
+                if ($foto->sort()->isEmpty() || $foto->template() !== Hfp::TEMPLATE_FOTO) {
+                    echo '  ', $gruppe->slug(), '/', $foto->filename(), ": sort = $nr\n";
+                    // Vorlage direkt in den Metadaten setzen: changeTemplate()
+                    // würde das Bild zusätzlich neu berechnen
+                    $dryRun || $foto->update(['sort' => $nr, 'template' => Hfp::TEMPLATE_FOTO]);
+                    $aenderungen++;
+                }
+            }
+
+            foreach ($gruppe->images()->filterBy('template', Hfp::TEMPLATE_FOTO) as $foto) {
+                if ($auswahl->has($foto) === false && $foto->sort()->isEmpty()) {
+                    echo '  ', $gruppe->slug(), '/', $foto->filename(), ": nicht ausgewählt, ins Archiv\n";
+                    $dryRun || $foto->update(['template' => Hfp::TEMPLATE_FOTO . '-archiv']);
+                    $aenderungen++;
                 }
             }
         }

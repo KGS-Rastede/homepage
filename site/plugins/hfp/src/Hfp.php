@@ -14,6 +14,7 @@ class Hfp
   public const TEMPLATE_PROJEKT = 'herausforderungsprojekt';
   public const TEMPLATE_JAHR = 'herausforderungsprojekt-jahrgang';
   public const TEMPLATE_GRUPPE = 'herausforderungsprojekt-gruppenansicht';
+  public const TEMPLATE_FOTO = 'bildherausforderungsprojekt';
 
   /**
    * Teamfarben. Alle sind dunkel genug für weiße Schrift.

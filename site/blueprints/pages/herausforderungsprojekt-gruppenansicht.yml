@@ -150,14 +150,25 @@ tabs:
   fotos:
     label: Fotos
     icon: image
-    fields:
-      gallery:
+    sections:
+      fotos:
+        label: Fotos für die Website
         type: files
-        uploads: bildherausforderungsprojekt
-        query: page.images
-        label: Fotos aus dem Projekt
-        help: Hier nur Fotos, KEINE PDF-Dateien
-        layout: cardlets
+        template: bildherausforderungsprojekt
+        layout: cards
+        size: small
+        sortable: true
         image:
           cover: true
           ratio: 1/1
+        info: "{{ file.hfpInfo }}"
+        empty: Noch keine Fotos. Über „Hinzufügen“ hochladen oder Fotos hierher ziehen.
+        help: Erscheinen sofort auf der Gruppenseite, in dieser Reihenfolge (ziehen zum Sortieren). Wer die Tagesfotos bei Edumaps sammelt, trägt stattdessen im Steckbrief den Link ein.
+      alt:
+        type: fields
+        fields:
+          # Bisherige Auswahl der Fotos (bis 2026). Die Website liest sie weiter
+          # mit (GruppePage::fotos). Muss im Blueprint bleiben, sonst löscht
+          # Kirby sie beim Speichern.
+          gallery:
+            type: hidden

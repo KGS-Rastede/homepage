@@ -100,15 +100,61 @@ class GruppePage extends BereichsPage
   }
 
   /**
-   * Fotos der Galerie (ohne PDFs und ohne das Logo).
+   * Fotos für die Galerie der Gruppenseite:
+   * - alle Bilder mit der Vorlage bildherausforderungsprojekt, also alles,
+   *   was im Tab „Fotos“ hochgeladen wurde (alte, nicht ausgewählte
+   *   Doppel-Uploads hat die Migration auf eine andere Vorlage gesetzt),
+   * - dazu die alte Auswahl im Feld `gallery` (bis 2026).
+   * Reihenfolge: Sortiernummer aus dem Tab, sonst Position in der alten
+   * Auswahl; neu hochgeladene Fotos ohne Nummer kommen ans Ende.
+   * Ohne Logo und ohne Bilder, die schon im Text oder bei einer Station stehen.
    */
   public function fotos(): Files
   {
-    return $this->content()
-      ->get('gallery')
-      ->toFiles()
-      ->filterBy('type', 'image')
-      ->filter(fn(File $foto) => $this->istLogo($foto) === false);
+    $auswahl = $this->content()->get('gallery')->toFiles();
+    $schonGezeigt = $this->bilderImText();
+
+    foreach ($this->stationen() as $station) {
+      if ($foto = $station->foto()->toFile()) {
+        $schonGezeigt[] = $foto->id();
+      }
+    }
+
+    return $this->images()
+      ->filter(
+        fn(File $foto) => $auswahl->has($foto) ||
+          $foto->template() === Hfp::TEMPLATE_FOTO,
+      )
+      ->filter(
+        fn(File $foto) => $this->istLogo($foto) === false &&
+          in_array($foto->id(), $schonGezeigt, true) === false,
+      )
+      ->sortBy(
+        fn(File $foto) => match (true) {
+          $foto->sort()->isNotEmpty() => $foto->sort()->toInt(),
+          $auswahl->has($foto) => (int) $auswahl->indexOf($foto),
+          default => PHP_INT_MAX,
+        },
+        'asc',
+        'filename',
+        'asc',
+      );
+  }
+
+  /**
+   * IDs der Bilder, die als Bildblock im Steckbrief-Text stehen.
+   */
+  protected function bilderImText(): array
+  {
+    $ids = [];
+
+    foreach ($this->content()->get('text')->toBlocks() as $block) {
+      if ($block->type() === 'image' && ($bild = $block->image()->toFile())) {
+        $ids[] = $bild->id();
+      }
+    }
+
+    return $ids;
   }
 
   /**
