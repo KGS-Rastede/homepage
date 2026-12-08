@@ -3,7 +3,6 @@
 namespace Kgs\Hfp;
 
 use Kgs\Bereichsrechte\BereichsPage;
-use Kirby\Cms\Block;
 use Kirby\Cms\Blocks;
 use Kirby\Cms\File;
 use Kirby\Cms\Files;
@@ -113,17 +112,48 @@ class GruppePage extends BereichsPage
   }
 
   /**
-   * Steckbrief-Text ohne Bildblöcke, die nur das Logo wiederholen.
+   * Absatz, der nur aus einem Edumaps-Link besteht (so fügen die Gruppen
+   * ihren Link zu den Tagesfotos meist in den Text ein).
+   */
+  public const EDUMAPS_ABSATZ = '#<p>\s*<a href="(https?://[^"]*edumaps\.de[^"]*)"[^>]*>[^<]*</a>\s*</p>#i';
+
+  /**
+   * Steckbrief-Text ohne Bildblöcke, die nur das Logo wiederholen, und ohne
+   * den Edumaps-Link, der stattdessen als Knopf erscheint.
    */
   public function steckbrief(): Blocks
   {
-    return $this->content()
-      ->get('text')
-      ->toBlocks()
-      ->filter(
-        fn(Block $block) => $block->type() !== 'image' ||
-          $this->istLogo($block->content()->get('image')->toFile()) === false,
-      );
+    $knopf = $this->externerLink()['url'] ?? null;
+    $daten = [];
+
+    foreach ($this->content()->get('text')->toBlocks() as $block) {
+      if (
+        $block->type() === 'image' &&
+        $this->istLogo($block->content()->get('image')->toFile())
+      ) {
+        continue;
+      }
+
+      $eintrag = $block->toArray();
+
+      if ($block->type() === 'text' && $knopf !== null) {
+        $eintrag['content']['text'] = preg_replace_callback(
+          static::EDUMAPS_ABSATZ,
+          fn($treffer) => html_entity_decode($treffer[1]) === $knopf
+            ? ''
+            : $treffer[0],
+          $eintrag['content']['text'] ?? '',
+        );
+
+        if (trim(strip_tags($eintrag['content']['text'])) === '') {
+          continue;
+        }
+      }
+
+      $daten[] = $eintrag;
+    }
+
+    return Blocks::factory($daten, ['parent' => $this]);
   }
 
   /**
@@ -157,6 +187,28 @@ class GruppePage extends BereichsPage
   public function externerLink(): array|null
   {
     $url = $this->content()->get('extern_link')->value();
+    $label = $this->content()->get('extern_label')->value();
+
+    // Ohne eigenes Feld: Edumaps-Link aus dem Text übernehmen
+    if (empty($url)) {
+      $text = $this->content()->get('text')->value() ?? '';
+      $bloecke = json_decode($text, true) ?: [];
+
+      foreach ($bloecke as $block) {
+        if (
+          ($block['type'] ?? '') === 'text' &&
+          preg_match(
+            static::EDUMAPS_ABSATZ,
+            $block['content']['text'] ?? '',
+            $treffer,
+          )
+        ) {
+          $url = html_entity_decode($treffer[1]);
+          $label = 'Tagesfotos auf Edumaps';
+          break;
+        }
+      }
+    }
 
     if (empty($url)) {
       return null;
@@ -164,10 +216,7 @@ class GruppePage extends BereichsPage
 
     return [
       'url' => $url,
-      'label' => $this->content()
-        ->get('extern_label')
-        ->or('Tagesfotos ansehen')
-        ->value(),
+      'label' => $label ?: 'Tagesfotos ansehen',
     ];
   }
 
