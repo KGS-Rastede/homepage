@@ -265,6 +265,9 @@ function startServer(string $root, int $port, int $workers, string $log): mixed
 
     $cmd = [
         PHP_BINARY,
+        // Läuft der Test mit `php -n` (ohne php.ini, z. B. wenn die
+        // Herd-Konfiguration kaputt ist), dann auch der Server
+        ...(php_ini_loaded_file() === false && php_ini_scanned_files() === false ? ['-n'] : []),
         '-d', 'display_errors=0',
         '-d', 'log_errors=1',
         '-d', 'error_reporting=' . E_ALL,

@@ -1,6 +1,6 @@
 # Umstieg auf Kirby 6
 
-Stand: 02.12.2026, Branch `kirby6port` läuft mit Kirby 6.0.1.
+Stand: 09.12.2026, Branch `kirby6port` läuft mit Kirby 6.0.2.
 Quellen: Migrationsseiten für Site- und Plugin-Entwickler und das Changelog
 unter <https://getkirby.com/releases/6>.
 
@@ -123,6 +123,17 @@ unter <https://getkirby.com/releases/6>.
       `symfony/yaml` (7.4.25), deshalb `composer update getkirby/cms -W`.
       Beide Smoke-Tests: 0 Fehler. Live müssen `kirby/` und `vendor/`
       zusammen hochgeladen werden.
+- [x] **Kirby 6.0.2** (09.12.2026, nur Bugfixes). Mitgezogen:
+      `phpmailer` 7.5, `whoops` 2.19.4, `polyfill-mbstring` 1.44.1.
+      Beide Smoke-Tests: 0 Fehler. Einzige Verhaltensänderung, die uns
+      berührt: `$field->toDate()` liefert bei leerem/ungültigem Datum
+      `null` statt 01.01.1970. In Templates erscheint dann nichts statt
+      „01.01.1970“ (gewollt). Die `num`-Queries (`page.date.toDate("Ymd")`)
+      in 7 Blueprints sind nur bei drei gelisteten Seiten ohne Datum
+      betroffen: `0_blogs`, `0_wichtige-informationen`,
+      `Sport/0_schwimmen`. Sie haben die Nummer 0 und behalten sie, solange
+      niemand ihren Status ändert. Falls doch: im Live-Panel prüfen, wo sie
+      landen.
 - [ ] **`.lock`-Dateien löschen:** Kirby 6 liest und entfernt die alten
       Lock-Dateien aus Kirby 3/4 nicht mehr. Lokal liegen 16 in `content/`
       (nicht in Git, `.gitignore`). Nach dem frischen Content-Pull lokal und
